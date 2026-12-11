@@ -1,0 +1,16 @@
+{
+  "name": "spec-guard",
+  "displayName": "Spec Guard",
+  "version": "0.1.0",
+  "description": "Spec trước, code sau: chuyển yêu cầu dạng tự do thành spec có cấu trúc và khóa spec đã duyệt để Claude không tự ý sửa.",
+  "author": {
+    "name": "truncus_lab"
+  },
+  "keywords": [
+    "spec",
+    "testing",
+    "test-oracle",
+    "llm",
+    "agent"
+  ]
+}

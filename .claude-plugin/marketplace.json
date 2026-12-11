@@ -1,0 +1,14 @@
+{
+  "name": "truncus-lab",
+  "description": "Plugin nội bộ của truncus_lab",
+  "owner": {
+    "name": "truncus_lab"
+  },
+  "plugins": [
+    {
+      "name": "spec-guard",
+      "source": "./",
+      "description": "Spec trước, code sau; khóa spec đã duyệt."
+    }
+  ]
+}

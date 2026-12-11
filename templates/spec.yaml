@@ -1,0 +1,29 @@
+# Mẫu spec. Mỗi file tương ứng một yêu cầu.
+# Quy trình: Claude viết vào specs/draft/ → người dùng trả lời câu hỏi
+# → người dùng tự chuyển file sang specs/locked/ (= duyệt).
+
+id: SPEC-000
+title: <tên ngắn của yêu cầu>
+node: <node hoặc chức năng chịu trách nhiệm>
+status: draft                # draft | locked
+source: <người đưa ra yêu cầu, ngày>   # nguồn của đáp án; KHÔNG được là code
+original_request: |          # chép NGUYÊN VĂN yêu cầu của người dùng
+  <...>
+
+rules:                       # hành vi quan sát được, không mô tả cách cài đặt
+  - id: R1
+    given: <trạng thái hoặc đầu vào>
+    when: <hành động>
+    then: <kết quả mong đợi>
+
+examples:                    # mỗi rule có ít nhất 1 ví dụ với input thật; đây chính là test case
+  - rule: R1
+    input: <đường dẫn file hoặc giá trị>
+    expect: <kết quả mong đợi>
+
+clarifications:              # tối đa 3; còn câu chưa có câu trả lời thì chưa được khóa
+  - q: <câu hỏi cụ thể>
+    a: null
+
+out_of_scope:                # những gì spec này không quy định
+  - <...>

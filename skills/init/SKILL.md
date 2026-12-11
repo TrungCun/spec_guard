@@ -1,13 +1,13 @@
 ---
 name: init
-description: Khởi tạo spec-guard cho project hiện tại, chạy một lần. Tạo specs/draft và specs/locked, khóa specs/locked bằng luật deny của Claude Code, và thêm quy tắc test vào CLAUDE.md.
+description: Khởi tạo spec-guard cho project hiện tại, chạy một lần. Tạo specs/draft, specs/locked và specs/fixtures, khóa specs/locked bằng luật deny của Claude Code, và thêm quy tắc test vào CLAUDE.md.
 ---
 
 # Khởi tạo spec-guard cho project
 
-Thực hiện đúng 3 bước dưới đây, sau đó báo kết quả cho người dùng. Không làm thêm việc gì khác.
+Thực hiện đúng 3 bước dưới đây (chạy lại nhiều lần vẫn an toàn), sau đó báo kết quả cho người dùng. Không làm thêm việc gì khác.
 
-1. **Tạo thư mục** `specs/draft/` và `specs/locked/`, mỗi thư mục chứa một file `.gitkeep` rỗng. Nếu thư mục đã tồn tại thì giữ nguyên.
+1. **Tạo thư mục** `specs/draft/`, `specs/locked/` và `specs/fixtures/`, mỗi thư mục chứa một file `.gitkeep` rỗng. Nếu thư mục đã tồn tại thì giữ nguyên.
 
 2. **Khóa `specs/locked/`.** Mở (hoặc tạo) file `.claude/settings.json` của project. Thêm các luật sau vào `permissions.deny`, giữ nguyên nội dung hiện có, không thêm luật trùng:
 
@@ -23,7 +23,12 @@ Thực hiện đúng 3 bước dưới đây, sau đó báo kết quả cho ngư
 
    Luật `Edit(...)` chặn mọi công cụ sửa file của Claude. Các luật `Bash` và `PowerShell` chặn việc chuyển, chép, xóa file vào vùng khóa bằng lệnh.
 
-3. **Thêm quy tắc vào CLAUDE.md.** Chép nội dung `${CLAUDE_PLUGIN_ROOT}/templates/CLAUDE-snippet.md` vào cuối file `CLAUDE.md` của project (tạo file nếu chưa có). Nếu đã có mục "Test và spec (spec-guard)" thì bỏ qua bước này.
+3. **Thêm hoặc cập nhật quy tắc trong CLAUDE.md.** Đọc nội dung `${CLAUDE_PLUGIN_ROOT}/templates/CLAUDE-snippet.md`, rồi xử lý `CLAUDE.md` của project theo đúng một trong ba trường hợp:
+   - **Đã có đoạn từ dòng `<!-- spec-guard:start` đến dòng `<!-- spec-guard:end -->`:** thay toàn bộ đoạn đó (gồm cả hai dòng mốc) bằng nội dung mới.
+   - **Có mục `## Test và spec (spec-guard)` nhưng không có dấu mốc** (cài từ bản 0.1): thay từ dòng tiêu đề đó đến trước tiêu đề `## ` kế tiếp (hoặc đến hết file) bằng nội dung mới.
+   - **Chưa có gì:** thêm nội dung mới vào cuối file (tạo file nếu chưa có).
+
+   Không đụng tới phần còn lại của CLAUDE.md. Cho người dùng xem phần thay đổi trước khi ghi.
 
 Cuối cùng, báo ngắn gọn cho người dùng:
 

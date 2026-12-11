@@ -1,5 +1,3 @@
-\_
-
 # spec-guard
 
 Plugin Claude Code giúp viết spec trước, code sau, và khóa spec đã duyệt để Claude không tự ý sửa.
@@ -12,7 +10,8 @@ Test do Claude viết **sau** khi code chỉ xác nhận code đang làm gì, kh
 
 1. Người dùng mô tả yêu cầu bằng lời tự do qua `/spec-guard:spec`. Claude chuyển thành spec có cấu trúc trong `specs/draft/`, nêu các điểm chưa rõ, rồi dừng chờ.
 2. Người dùng trả lời câu hỏi, sau đó **tự chuyển** file sang `specs/locked/`. Thao tác này là bước duyệt.
-3. Claude không có quyền ghi vào `specs/locked/`. Khi code không khớp spec, Claude phải sửa code, không sửa spec.
+3. Claude tạo test qua `/spec-guard:test`. Test đọc input và đáp án trực tiếp từ file YAML đã khóa, nên trong file test không có đáp án nào để sửa. Test phải fail trước khi viết code.
+4. Claude không có quyền ghi vào `specs/locked/`. Khi code không khớp spec, Claude phải sửa code, không sửa spec hay file test.
 
 ## Cài đặt
 
@@ -31,7 +30,7 @@ Từ GitHub:
 /spec-guard:init
 ```
 
-Lệnh này tạo `specs/draft/` và `specs/locked/`, thêm luật khóa vào `.claude/settings.json` và thêm quy tắc test vào `CLAUDE.md`. Mở lại phiên Claude Code sau khi chạy để luật khóa có hiệu lực.
+Lệnh này tạo `specs/draft/`, `specs/locked/` và `specs/fixtures/`, thêm luật khóa vào `.claude/settings.json` và thêm quy tắc test vào `CLAUDE.md`. Mở lại phiên Claude Code sau khi chạy để luật khóa có hiệu lực.
 
 ## Sử dụng
 
@@ -47,6 +46,16 @@ Sau khi trả lời các câu hỏi làm rõ, duyệt spec bằng cách tự chu
 
 Lệnh bắt đầu bằng `!` do người dùng chạy nên không bị luật khóa chặn. Cùng lệnh đó nếu do Claude chạy sẽ bị từ chối.
 
+Khi spec đã vào `specs/locked/`, tạo test trước khi viết code:
+
+```text
+/spec-guard:test SPEC-001
+```
+
+Claude nhận diện framework test của project (pytest, vitest, jest, go test...), viết file test đọc đáp án từ YAML, chạy để xác nhận test fail, rồi dừng lại cho người dùng xem. Sau đó Claude mới viết code cho tới khi test xanh.
+
+Mỗi example trong spec phải kiểm tra được bằng máy: `input` là giá trị cụ thể, `expect`/`checks` là dữ liệu đo được. Ngữ nghĩa so khớp được ghi ở đầu `templates/spec.yaml`.
+
 ## Cấu trúc
 
 ```text
@@ -56,7 +65,8 @@ spec-guard/
 │   └── marketplace.json     Khai báo marketplace để cài bằng /plugin
 ├── skills/
 │   ├── init/SKILL.md        /spec-guard:init: khởi tạo project
-│   └── spec/SKILL.md        /spec-guard:spec: yêu cầu tự do → spec nháp
+│   ├── spec/SKILL.md        /spec-guard:spec: yêu cầu tự do → spec nháp
+│   └── test/SKILL.md        /spec-guard:test: spec đã khóa → file test
 ├── templates/
 │   ├── spec.yaml            Mẫu spec
 │   └── CLAUDE-snippet.md    Quy tắc test chép vào CLAUDE.md của project
@@ -67,4 +77,6 @@ spec-guard/
 
 ## Giới hạn
 
-Luật khóa nhằm chặn việc ghi nhầm, không chống được việc cố tình lách. Ví dụ, ghi file bằng `python -c` hoặc chuyển hướng đầu ra của shell vẫn không bị chặn.
+- Luật khóa nhằm chặn việc ghi nhầm, không chống được việc cố tình lách. Ví dụ, ghi file bằng `python -c` hoặc chuyển hướng đầu ra của shell vẫn không bị chặn.
+- Phép so sánh trong file test do Claude viết. Việc so lỏng hơn quy định chỉ được ngăn bằng quy tắc trong skill và bảng tự kiểm tra, người dùng nên xem file test trước khi cho viết code.
+- `specs/fixtures/` chưa bị khóa.

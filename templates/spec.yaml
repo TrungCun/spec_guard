@@ -1,10 +1,26 @@
 # Mẫu spec. Mỗi file tương ứng một yêu cầu.
 # Quy trình: Claude viết vào specs/draft/ → người dùng trả lời câu hỏi
-# → người dùng tự chuyển file sang specs/locked/ (= duyệt).
+# → người dùng tự chuyển file sang specs/locked/ (= duyệt)
+# → /spec-guard:test sinh test đọc đáp án trực tiếp từ file này.
+#
+# Ngữ nghĩa so khớp (mọi ngôn ngữ cài đặt giống nhau):
+#   expect  So khớp từng phần: mọi khóa ghi trong expect phải có trong output
+#           và bằng đúng giá trị đó (map lồng nhau thì so đệ quy). Output được có
+#           thêm khóa khác. List và giá trị đơn so bằng tuyệt đối, không ép kiểu.
+#   checks  Danh sách { path, op, value }. path dạng chấm: items.0.name;
+#           "*" gom giá trị từ mọi phần tử list (items.*.name); bỏ trống = cả output.
+#     eq / ne                      bằng / khác value
+#     contains                     giá trị tại path chứa value (value là list thì chứa mọi phần tử)
+#     not_contains                 không chứa phần tử nào của value
+#     in                           giá trị tại path nằm trong list value
+#     len_eq / len_min / len_max   độ dài bằng / ít nhất / nhiều nhất value
+#     regex                        chuỗi tại path khớp biểu thức value (tìm ở bất kỳ vị trí nào)
+#     exists / not_exists          path có / không có trong output (không cần value)
+#   Path không tồn tại thì mọi op (trừ not_exists) đều fail.
 
 id: SPEC-000
 title: <tên ngắn của yêu cầu>
-node: <node hoặc chức năng chịu trách nhiệm>
+node: <node hoặc chức năng chịu trách nhiệm: tên hàm, endpoint hoặc lệnh>
 status: draft                # draft | locked
 source: <người đưa ra yêu cầu, ngày>   # nguồn của đáp án; KHÔNG được là code
 original_request: |          # chép NGUYÊN VĂN yêu cầu của người dùng
@@ -16,10 +32,13 @@ rules:                       # hành vi quan sát được, không mô tả các
     when: <hành động>
     then: <kết quả mong đợi>
 
-examples:                    # mỗi rule có ít nhất 1 ví dụ với input thật; đây chính là test case
-  - rule: R1
-    input: <đường dẫn file hoặc giá trị>
-    expect: <kết quả mong đợi>
+examples:                    # mỗi rule có ít nhất 1 ví dụ; mỗi ví dụ là một test case
+  - id: E1
+    rule: R1
+    input: { code: "dsei", url: "https://example.com" }   # giá trị cụ thể, hoặc đường dẫn file trong specs/fixtures/
+    expect: { status: 422 }                                # dữ liệu đo được, không viết mô tả bằng lời
+    checks:                                                # không bắt buộc; cần expect hoặc checks, hoặc cả hai
+      - { path: runs, op: len_eq, value: 0 }
 
 clarifications:              # tối đa 3; còn câu chưa có câu trả lời thì chưa được khóa
   - q: <câu hỏi cụ thể>
